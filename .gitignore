@@ -1,0 +1,30 @@
+# macOS
+.DS_Store
+
+# Node
+node_modules/
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# 构建产物：由 `npm run data` 生成
+materials/index/
+
+# 大体积快照与缓存：由 `npm run data` 获取，不入库
+materials/source/card_name_index.json
+materials/source/cr_rule_index.json
+
+# 官方 PDF：体积大且为 WotC 版权材料，请按需自行下载
+*.pdf
+materials/pdf/
+
+# 本地配置、密钥与证书：任何情况下都不要提交
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.sqlite
+*.db

@@ -1,0 +1,39 @@
+{
+  "name": "@local/dsh-mtg-judge",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "MTG Judge Handbook: Comprehensive Rules, Oracle card data, official card rulings, and MTR/IPG policy lookup, plus a right-sidebar panel.",
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "scripts",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg"
+  ],
+  "scripts": {
+    "build": "node scripts/build-index.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": ["@deepseek-ai/dsh-client-ui-sidebar-right"]
+    }
+  }
+}

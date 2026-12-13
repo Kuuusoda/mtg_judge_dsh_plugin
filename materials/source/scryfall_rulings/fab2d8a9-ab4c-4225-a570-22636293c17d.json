@@ -1,0 +1,15 @@
+{
+  "card": {
+    "name": "The Wandering Emperor",
+    "chineseName": "飘萍皇",
+    "scryfallId": "fab2d8a9-ab4c-4225-a570-22636293c17d"
+  },
+  "rulings": [
+    {
+      "publishedAt": "2022-02-18",
+      "comment": "You may still only activate one of The Wandering Emperor's loyalty abilities on the turn she entered the battlefield."
+    }
+  ],
+  "source": "scryfall",
+  "fetchedAt": "2026-12-13T05:47:16.754Z"
+}

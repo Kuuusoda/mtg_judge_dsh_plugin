@@ -1,0 +1,19 @@
+{
+  "card": {
+    "name": "Teferi, Time Raveler",
+    "chineseName": "理时泰菲力",
+    "scryfallId": "662fe50f-d75c-422c-8c6c-1f9b5c4ba21f"
+  },
+  "rulings": [
+    {
+      "publishedAt": "2024-01-12",
+      "comment": "If an effect allows opponents to cast a spell as though it had flash (for example, if your opponent also controls a Teferi, Time Raveler and activates his +1 loyalty ability), the restriction of Teferi's first ability takes precedence over that permission."
+    },
+    {
+      "publishedAt": "2024-01-12",
+      "comment": "You may activate Teferi's last ability without choosing any target. You'll just draw a card. However, if you do choose a target and the target permanent is an illegal target by the time Teferi's last ability tries to resolve, the ability doesn't resolve. You don't draw a card."
+    }
+  ],
+  "source": "scryfall",
+  "fetchedAt": "2026-12-13T05:47:18.240Z"
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "万智牌裁判手册",
+    "description": "基于本地规则库回答万智牌（MTG）规则与赛事执法问题：完整规则条文检索、Oracle 牌面查询、官方单卡裁定、中英牌名互译，以及 MTR / IPG 章节检索。",
+    "detail": "docs/DETAIL.zh.md"
+  }
+}

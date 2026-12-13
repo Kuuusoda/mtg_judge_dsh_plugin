@@ -1,0 +1,15 @@
+{
+  "name": "dsh-mtg-judge-hub",
+  "version": "1.2.0",
+  "private": true,
+  "type": "module",
+  "description": "MTG Judge Handbook: DSH plugin plus the rule and card corpus it queries.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "data": "node scripts/fetch-data.mjs",
+    "build": "node plugin/mtg-judge/scripts/build-index.mjs",
+    "test": "node tests/smoke.mjs && node tests/api.mjs && node tests/client-smoke.mjs && node tests/decisions.mjs"
+  }
+}

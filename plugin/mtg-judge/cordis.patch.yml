@@ -1,0 +1,5 @@
+- insert:
+    - id: mtg-judge
+      name: '@local/dsh-mtg-judge'
+      config:
+        offline: false

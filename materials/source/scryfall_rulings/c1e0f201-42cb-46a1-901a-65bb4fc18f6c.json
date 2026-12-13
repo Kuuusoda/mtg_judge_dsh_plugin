@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Urza's Saga",
+    "cn": "克撒传",
+    "scryfall_id": "c1e0f201-42cb-46a1-901a-65bb4fc18f6c"
+  },
+  "rulings": [
+    {
+      "published_at": "2021-06-18",
+      "comment": "Urza's Saga is a land, so it can only be played as a land. It cannot be cast as a spell.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-06-18",
+      "comment": "Urza's Saga gains an ability from its first and second chapters. It keeps those abilities for as long as it's on the battlefield.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-06-18",
+      "comment": "While resolving the chapter III ability, you can find only a card with actual mana cost {0} or {1}, not mana value 0 or 1. For example, you couldn't find a card with mana cost {U} or one with mana cost {X}.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-06-18",
+      "comment": "Even though Urza's Saga is a land, it is also still a Saga, and it will be sacrificed after its last chapter ability resolves.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-06-18",
+      "comment": "Although Urza's Saga has the Urza's land type, it doesn't interact with Urza's Tower, Urza's Mine, or Urza's Power Plant.",
+      "source": "wotc"
+    }
+  ],
+  "source": "scryfall",
+  "fetched_at": "2026-12-13"
+}

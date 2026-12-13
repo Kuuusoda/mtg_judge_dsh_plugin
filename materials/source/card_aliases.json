@@ -1,0 +1,41 @@
+{
+  "version": 2,
+  "aliases": {
+    "红月": "Blood Moon",
+    "血月": "Blood Moon",
+    "猩红之月": "Blood Moon",
+    "紅月": "Blood Moon",
+    "约墓": "Urborg, Tomb of Yawgmoth",
+    "約墓": "Urborg, Tomb of Yawgmoth",
+    "乌墓": "Urborg, Tomb of Yawgmoth",
+    "乌尔博格之墓": "Urborg, Tomb of Yawgmoth",
+    "约格莫夫之墓": "Urborg, Tomb of Yawgmoth",
+    "克撒传说": "Urza's Saga",
+    "克撒的传": "Urza's Saga",
+    "克撒傳": "Urza's Saga",
+    "客撒传": "Urza's Saga",
+    "Urza Saga": "Urza's Saga",
+    "红月人": "Magus of the Moon",
+    "红月法师": "Magus of the Moon",
+    "红月大法师": "Magus of the Moon",
+    "黑莲": "Black Lotus",
+    "黑莲花": "Black Lotus",
+    "FOW": "Force of Will",
+    "FON": "Force of Negation",
+    "STP": "Swords to Plowshares",
+    "PTE": "Path to Exile",
+    "LED": "Lion's Eye Diamond",
+    "大杰斯": "Jace, the Mind Sculptor",
+    "小杰斯": "Jace Beleren",
+    "塔莫": "Tarmogoyf",
+    "杰斯": [
+      "Jace Beleren",
+      "Jace, the Mind Sculptor",
+      "Jace, Vryn's Prodigy"
+    ],
+    "月亮": [
+      "Blood Moon",
+      "Magus of the Moon"
+    ]
+  }
+}

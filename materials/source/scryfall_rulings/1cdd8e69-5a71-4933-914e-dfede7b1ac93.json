@@ -1,0 +1,36 @@
+{
+  "card": {
+    "name": "Doubling Season",
+    "cn": "倍产旺季",
+    "scryfall_id": "1cdd8e69-5a71-4933-914e-dfede7b1ac93"
+  },
+  "rulings": [
+    {
+      "published_at": "2024-11-08",
+      "comment": "Planeswalkers will enter with double the normal number of loyalty counters. However, if you activate an ability whose cost has you put loyalty counters on a planeswalker, the number you put on isn't doubled. This is because those counters are put on as a cost, not as an effect.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2024-11-08",
+      "comment": "Everything that is specified by the effect creating the original token or tokens will also be true about the additional token or tokens created by Doubling Season's replacement effect. For example, if an effect tells you to create a token \"tapped and attacking,\" the additional tokens will also be tapped and attacking.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2024-11-08",
+      "comment": "Doubling Season affects permanents that enter with counters.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2024-11-08",
+      "comment": "Battles will enter with double the normal number of defense counters.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2024-11-08",
+      "comment": "If there are two Doubling Seasons on the battlefield, then the number of tokens or counters is four times the original number. If there are three on the battlefield, then the number of tokens or counters is eight times the original number, and so on.",
+      "source": "wotc"
+    }
+  ],
+  "source": "scryfall",
+  "fetched_at": "2026-05-18"
+}

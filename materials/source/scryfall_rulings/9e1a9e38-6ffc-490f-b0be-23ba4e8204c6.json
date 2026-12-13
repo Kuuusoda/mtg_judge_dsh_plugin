@@ -1,0 +1,31 @@
+{
+  "card": {
+    "name": "Urborg, Tomb of Yawgmoth",
+    "cn": "约格莫夫之墓乌尔博格",
+    "scryfall_id": "9e1a9e38-6ffc-490f-b0be-23ba4e8204c6"
+  },
+  "rulings": [
+    {
+      "published_at": "2021-03-19",
+      "comment": "Urborg, Tomb of Yawgmoth isn't a Swamp while it's not on the battlefield.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-03-19",
+      "comment": "Land cards not on the battlefield aren't Swamps while Urborg is on the battlefield.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-03-19",
+      "comment": "Urborg's ability causes each land on the battlefield to have the land type Swamp. Any land that's a Swamp has the ability \"{T}: Add {B}.\" Nothing else changes about those lands, including their names, other subtypes, other abilities, and whether they're legendary, basic, or snow.",
+      "source": "wotc"
+    },
+    {
+      "published_at": "2021-03-19",
+      "comment": "If an effect such as that of Magus of the Moon causes Urborg to lose its abilities by setting it to a basic land type not in addition to its other types, it won't turn lands into Swamps, no matter in what order those effects started to apply.",
+      "source": "wotc"
+    }
+  ],
+  "source": "scryfall",
+  "fetched_at": "2026-08-16"
+}
