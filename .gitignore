@@ -6,6 +6,15 @@ node_modules/
 npm-debug.log*
 pnpm-debug.log*
 yarn-error.log*
+coverage/
+.playwright-cli/
+.vscode/
+.idea/
+.claude/
+.codex/
+*.log
+*.tmp
+*.bak
 
 # 构建产物：由 `npm run data` 生成
 materials/index/
@@ -13,6 +22,8 @@ materials/index/
 # 大体积快照与缓存：由 `npm run data` 获取，不入库
 materials/source/card_name_index.json
 materials/source/cr_rule_index.json
+materials/source/scryfall_rulings/
+materials/source/current-cr.txt.*
 
 # 官方 PDF：体积大且为 WotC 版权材料，请按需自行下载
 *.pdf

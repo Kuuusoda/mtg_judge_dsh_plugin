@@ -22,6 +22,12 @@ const MAX_IMAGE_BYTES = 3_000_000
 /** Hosts the proxy may read card images from. */
 const IMAGE_HOSTS = new Set(['images.mtgch.com', 'cards.scryfall.io', 'c1.scryfall.com', 'api.scryfall.com'])
 
+/**
+ * Scryfall's image CDN answers Node's default `node` User-Agent with 400, which
+ * turned every proxied card image into a 502. Identify the reader instead.
+ */
+const IMAGE_USER_AGENT = 'dsh-mtg-judge/1.2.1 (+https://github.com/Kuusoda/mtg_judge_dsh_plugin)'
+
 /** Document groups the panel lists. */
 const DOC_GROUPS = [
   { key: 'cr', title: '万智牌完整规则', subtitle: 'Comprehensive Rules' },
@@ -243,7 +249,13 @@ export function createJudgeApi({ data, rules, cards, docs, rulings, activity }) 
     }
     if (data.offline) return new Response(null,{status:404})
     try {
-      const upstream = await fetch(parsed, { signal: AbortSignal.timeout(15_000) })
+      const upstream = await fetch(parsed, {
+        headers: {
+          'user-agent': IMAGE_USER_AGENT,
+          accept: 'image/avif,image/webp,image/*,*/*;q=0.8',
+        },
+        signal: AbortSignal.timeout(15_000),
+      })
       const type = upstream.headers.get('content-type') ?? ''
       if (!upstream.ok || !type.startsWith('image/')) return new Response('not an image', { status: 502 })
       const bytes = await upstream.arrayBuffer()

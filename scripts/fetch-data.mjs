@@ -21,6 +21,7 @@ import { createGunzip } from 'node:zlib'
 import { Readable } from 'node:stream'
 import { spawn } from 'node:child_process'
 import readline from 'node:readline'
+import { cacheFile, saveEdition } from '../plugin/mtg-judge/lib/edition.js'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const root = resolve(here, '..')
@@ -75,7 +76,7 @@ async function getText(url, accept) {
   return (await get(url, accept)).text()
 }
 
-/** Refresh `source/current-cr.txt` from the dated TXT linked on the official rules page. */
+/** Refresh the ignored CR cache without modifying the shipped baseline. */
 async function fetchCurrentRules(sourceDir) {
   process.stdout.write('→ 查询官方英文完整规则…\n')
   const page = await getText(RULES_PAGE, 'text/html')
@@ -85,14 +86,9 @@ async function fetchCurrentRules(sourceDir) {
   if (!match) throw new Error('官方规则页上找不到带日期的 MagicCompRules TXT 链接')
 
   const text = await getText(match[0].replace(/ /gu, '%20'), 'text/plain')
-  if (!/effective as of \w+ \d+, \d{4}/iu.test(text)) {
-    throw new Error('下载内容缺少生效日期，可能不是完整规则')
-  }
-  if (text.split(/\r?\n/u).length < 2000) throw new Error('下载内容不完整，已放弃写入')
-
-  await writeFile(join(sourceDir, 'current-cr.txt'), text, 'utf8')
-  const version = text.match(/effective as of (\w+ \d+, \d{4})/iu)?.[1] ?? '未知版本'
-  process.stdout.write(`  ✓ source/current-cr.txt（${version}，${(text.length / 1024).toFixed(0)} KB）\n`)
+  const date = match[1].replace(/(\d{4})(\d{2})(\d{2})/, '$1-$2-$3')
+  const { version } = await saveEdition(sourceDir, text, date)
+  process.stdout.write(`  ✓ source/${cacheFile}（${version}，${(text.length / 1024).toFixed(0)} KB）\n`)
 }
 
 /** Download Scryfall's oracle bulk data and index it by normalized English name. */

@@ -14,6 +14,7 @@ import { createRulingsService } from '../plugin/mtg-judge/lib/rulings.js'
 import { createJudgeApi } from '../plugin/mtg-judge/lib/http.js'
 import { createActivityLog } from '../plugin/mtg-judge/lib/activity.js'
 import { createToolDefinitions } from '../plugin/mtg-judge/lib/tools.js'
+import { materialsDir } from './corpus.mjs'
 
 const failures = []
 function check(label, condition, detail = '') {
@@ -21,7 +22,9 @@ function check(label, condition, detail = '') {
   else failures.push(`FAIL ${label}${detail ? ` — ${detail}` : ''}`)
 }
 
-const data = createDataLayer({ materialsDir: new URL('../materials', import.meta.url).pathname })
+// Exercise online fallback without reaching Scryfall or the rules website.
+globalThis.fetch = async () => new Response(null, {status:503})
+const data = createDataLayer({ materialsDir })
 const cards = createCardService(data)
 const services = {
   rules: createRuleService(data),
@@ -120,6 +123,25 @@ async function get(path) {
   check('image proxy rejects unknown hosts', blocked.status === 403)
   const local = await get('/mtg-judge/api/image?u=not-a-url')
   check('image proxy rejects junk urls', local.status === 400)
+
+  // Scryfall's CDN answers Node's default `node` User-Agent with 400, so a proxy
+  // that forgets to identify itself turns every card image into a 502.
+  const realFetch = globalThis.fetch
+  let upstream
+  globalThis.fetch = async (url, init) => {
+    upstream = { url: String(url), headers: init?.headers ?? {} }
+    return new Response(new Uint8Array([0xff, 0xd8, 0xff]), {
+      status: 200,
+      headers: { 'content-type': 'image/jpeg' },
+    })
+  }
+  try {
+    const proxied = await get(`/mtg-judge/api/image?u=${encodeURIComponent('https://cards.scryfall.io/normal/front/a/b/card.jpg')}`)
+    check('image proxy streams an allow-listed image', proxied.status === 200, String(proxied.status))
+    check('image proxy identifies its user agent', typeof upstream?.headers['user-agent'] === 'string' && !/^node(\/|$)/i.test(upstream.headers['user-agent']), JSON.stringify(upstream?.headers))
+  } finally {
+    globalThis.fetch = realFetch
+  }
 }
 
 // ── follow-along activity ─────────────────────────────────────────

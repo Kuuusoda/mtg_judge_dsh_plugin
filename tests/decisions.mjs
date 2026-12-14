@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
 import {apply} from '../plugin/mtg-judge/index.js'
-import {parseCR, editionReader} from '../plugin/mtg-judge/lib/edition.js'
-import {readFileSync} from 'node:fs'
+import {parseCR, editionReader, cacheFile} from '../plugin/mtg-judge/lib/edition.js'
+import {readFileSync, writeFileSync} from 'node:fs'
+import {materialsDir} from './corpus.mjs'
 import {validate} from './validate.mjs'
 
 const tools = {}
 let route
-apply({effect:fn=>fn(),tools:{register:t=>tools[t.name]=t},inject:(_,fn)=>fn({effect:f=>f(),webServer:{register:r=>route=r}})}, {offline:true})
+apply({effect:fn=>fn(),tools:{register:t=>tools[t.name]=t},inject:(_,fn)=>fn({effect:f=>f(),webServer:{register:r=>route=r}})}, {offline:true, materialsDir})
 const get = async path => (await route.resource(new Request('http://localhost/mtg-judge/api/'+path))).json()
 async function ask(question, options={}) {
   const tool = tools.mtg_brief
@@ -44,7 +45,9 @@ assert.equal((await ask('杰斯和红月')).state,'clarify')
 assert.equal((await tools.mtg_card.execute({name:'乌尔博格'})).card.name,'Urborg')
 assert.equal((await tools.mtg_name.execute({name:'约墓'})).englishName,'Urborg, Tomb of Yawgmoth')
 assert.equal((await tools.mtg_rulings.execute({name:'红月'})).card.name,'Blood Moon')
-assert.ok(!(await tools.mtg_rulings.execute({name:'克撒传'})).rulings.some(r=>r.comment.includes('immediately be sacrificed')))
+const sagaRulings = await tools.mtg_rulings.execute({name:'克撒传'})
+assert.ok(sagaRulings.rulings.length > 0)
+assert.ok(!sagaRulings.rulings.some(r=>r.comment.includes('immediately be sacrificed')))
 for(const [q,...ids] of [
   ['闪电击能指定反红保护的生物吗？','702.16b'],
   ['6/6 践踏死触被 5/5 阻挡，怎样分配？','702.2c','702.19b'],
@@ -68,9 +71,19 @@ await get('example?id=0')
 assert.deepEqual(await get('brief'),before)
 const original = globalThis.fetch
 try {
-  const data = {materialsDir:new URL('../materials',import.meta.url).pathname}
-  globalThis.fetch = async ()=>new Response('https://media.wizards.com/2026/downloads/MagicCompRules 20261106.txt')
+  const data = {materialsDir}
+  const baseline = materialsDir + '/source/current-cr.txt'
+  const cache = materialsDir + '/source/' + cacheFile
+  const old = snapshot.replace('November 6, 2026', 'April 17, 2026')
+  writeFileSync(baseline, old)
+  globalThis.fetch = async url=>new Response(url.endsWith('.txt') ? snapshot : 'https://media.wizards.com/2026/downloads/MagicCompRules 20261106.txt')
   assert.equal((await editionReader(data)()).status,'checked')
+  assert.equal(readFileSync(baseline,'utf8'), old)
+  // Response.text() strips the UTF-8 byte order mark.
+  assert.equal(readFileSync(cache,'utf8'), snapshot.replace(/^\uFEFF/, ''))
+  assert.equal((await editionReader({materialsDir,offline:true})()).version, cr.version)
+  writeFileSync(cache, 'incomplete')
+  assert.equal((await editionReader({materialsDir,offline:true})()).version, '2026-04-17')
   globalThis.fetch = async ()=>new Response('broken')
   assert.equal((await editionReader(data)()).status,'unverified')
 } finally {globalThis.fetch = original}

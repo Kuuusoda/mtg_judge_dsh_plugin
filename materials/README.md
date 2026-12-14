@@ -15,16 +15,16 @@
 | `index/` | 26M | 插件运行时读取的紧凑索引（`cards.json`、`names.json`） | **生成物**，由 `build-index.mjs` 构建；未入库 |
 | `source/` | 74M | 重建索引的源数据 + Scryfall 单卡裁定缓存 | 见下；大文件未入库 |
 
-入库的 `source/` 文件是 `current-cr.txt`、`card_aliases.json`、`mtgch_name_index.json` 和 `scryfall_rulings/` 离线裁定缓存；`card_name_index.json`（牌张快照）由 `npm run data` 获取。
+入库的 `source/` 文件有 `current-cr.txt`、`card_aliases.json` 和 `mtgch_name_index.json`。`npm run data` 会下载牌张快照和英文规则缓存。
 
 `source/` 明细：
 
 - `card_name_index.json`（37M）— 规范化英文牌名 → Oracle 牌张记录（3.67 万张，Scryfall oracle 快照的本地索引）。
 - `mtgch_name_index.json`（3.8M）— 3.55 万条英文名 + 3.53 万条中文名的官方译名名册（`by_en` 精简格式，含 Scryfall 编号与双面牌面名）。入库。
 - `cr_rule_index.json`（288K）— 规则编号 → 文件行号（插件改为直接读 md 锚点，该文件仅作留存）。
-- `current-cr.txt` 为当前英文规则全文。旧版 cr/ 只提供对照翻译。
+- `current-cr.txt` 为随仓库发布的英文基准版本。插件和下载脚本将更新写入 `current-cr.txt.cache`。离线时也会优先读取更新的有效缓存，缓存损坏时回退到基准版本。
 - `card_aliases.json` 支持单个英文牌名或多个候选。
-- `scryfall_rulings/` 每张牌一个 JSON，抓取后一天内有效。旧记录仅供查阅。
+- `scryfall_rulings/` 是本机缓存，抓取后一天内有效。测试使用 `tests/fixtures/rulings/` 下的固定样本。
 
 ## 材料如何被使用
 

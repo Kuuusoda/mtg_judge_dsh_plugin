@@ -49,7 +49,7 @@ export function createRuleService(data) {
         }
       }
       const text = [chinese, english, ...extra].filter(Boolean).join('\n')
-      entries.set(number, { number, english, chinese, text, heading, file, line, version, status, source: 'source/current-cr.txt' })
+      entries.set(number, { number, english, chinese, text, heading, file, line, version, status, source: edition.source })
     }
     return { entries, files, keywords, version, status }
   }

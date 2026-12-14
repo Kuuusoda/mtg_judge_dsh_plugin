@@ -1,8 +1,11 @@
-import { readFile, writeFile, rename } from 'node:fs/promises'
+import { readFile, writeFile, rename, unlink } from 'node:fs/promises'
+import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 
 export const rulesPage = 'https://magic.wizards.com/en/rules'
 const day = 86400000
+const baseline = 'current-cr.txt'
+export const cacheFile = baseline + '.cache'
 
 export function parseCR(text) {
   const lines = text.split(/\r?\n/).map(s => s.trim())
@@ -36,13 +39,36 @@ async function download(url) {
   return response.text()
 }
 
+// Both the CLI and the plugin write only the disposable local edition.
+export async function saveEdition(sourceDir, text, expectedDate) {
+  const updated = parseCR(text)
+  if (updated.version !== expectedDate || updated.version > new Date().toISOString().slice(0, 10)) {
+    throw Error('CR 生效日不符或尚未生效')
+  }
+  const path = join(sourceDir, cacheFile)
+  const tmp = path + '.' + randomUUID()
+  try {
+    await writeFile(tmp, text)
+    await rename(tmp, path)
+  } finally {
+    await unlink(tmp).catch(() => {})
+  }
+  return updated
+}
+
 // Only accept a dated official TXT linked from the rules page. Never roll back
 // a working edition on a stale CDN response or replace it with a partial file.
 export function editionReader(data) {
-  const path = data.materialsDir + '/source/current-cr.txt'
+  const sourceDir = join(data.materialsDir, 'source')
   let pending, expires = 0
   async function read() {
-    const local = parseCR(await readFile(path, 'utf8'))
+    let local = { ...parseCR(await readFile(join(sourceDir, baseline), 'utf8')), source: 'source/' + baseline }
+    try {
+      const cached = parseCR(await readFile(join(sourceDir, cacheFile), 'utf8'))
+      if (cached.version > local.version && cached.version <= new Date().toISOString().slice(0, 10)) {
+        local = { ...cached, source: 'source/' + cacheFile }
+      }
+    } catch { /* Missing or incomplete cache: the shipped baseline is still usable. */ }
     if (data.offline) return { ...local, status: 'offline' }
     try {
       const html = await download(rulesPage)
@@ -52,14 +78,14 @@ export function editionReader(data) {
       if (date === local.version) return { ...local, status: 'checked' }
       if (date < local.version || date > new Date().toISOString().slice(0, 10)) throw Error('生效日待核对')
       const text = await download(link[0])
-      const updated = parseCR(text)
-      if (updated.version !== date) throw Error('生效日不符')
       try {
-        const tmp = path + '.' + randomUUID()
-        await writeFile(tmp, text)
-        await rename(tmp, path)
-      } catch { /* A read-only installation still uses the live edition. */ }
-      return { ...updated, status: 'checked' }
+        const updated = await saveEdition(sourceDir, text, date)
+        return { ...updated, source: 'source/' + cacheFile, status: 'checked' }
+      } catch (error) {
+        if (!error.code) throw error
+        // A read-only installation still uses the validated live edition.
+        return { ...parseCR(text), source: link[0], status: 'checked' }
+      }
     } catch {
       return { ...local, status: 'unverified' }
     }

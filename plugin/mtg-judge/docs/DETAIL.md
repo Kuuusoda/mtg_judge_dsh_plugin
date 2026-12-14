@@ -47,7 +47,9 @@ Three ways in:
 2. the scales icon to the right of the composer;
 3. **+** at the top of the right sidebar → Guides → "MTG Judge Handbook: rules text and card lookup".
 
-The panel follows published rulings by default. Individual lookups leave the current page open. Online mode checks the official English CR edition and downloads new versions when available.
+The panel follows published rulings by default: a new ruling replaces an example you were reading, while a card or rule page stays open and shows a "New ruling · View" prompt. Online mode checks the official English CR edition and downloads new versions when available.
+
+Opening a card or a rule from the ruling page puts a Back button at the top. Switching to another tab and back keeps the page you were reading reachable through the same button.
 
 Card art is proxied through `/mtg-judge/api/image` on this machine (the page CSP allows same-origin images only); only `images.mtgch.com` and `cards.scryfall.io` are allowed, up to 3 MB each.
 

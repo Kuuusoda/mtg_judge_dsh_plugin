@@ -1,6 +1,6 @@
 {
   "name": "dsh-mtg-judge-hub",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "MTG Judge Handbook: DSH plugin plus the rule and card corpus it queries.",

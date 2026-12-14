@@ -34,6 +34,7 @@ window.__ModuleLoader__.load({
         'tab.guide.description': 'CR / MTR / IPG 全文检索，单卡牌面与官方释疑',
         'brief.tab': '裁决',
         'brief.empty': '在对话里问到多张牌的互动时，这里会整理牌面、规则证据与裁决结论。',
+        'brief.fresh': '有新裁决 · 查看',
         'brief.question': '本次问题',
         'brief.cards': '牌张',
         'brief.rules': '规则条文',
@@ -61,6 +62,8 @@ window.__ModuleLoader__.load({
         'follow.off': '手动',
         'follow.hint': '同步主对话的裁决',
         'action.back': '返回',
+        'action.backRuling': '返回裁决',
+        'action.backCard': '返回单卡',
         'action.open': '打开万智牌裁判手册',
         'state.loading': '载入中…',
         'state.empty': '没有内容。',
@@ -85,6 +88,7 @@ window.__ModuleLoader__.load({
         'tab.guide.description': 'Full-text CR / MTR / IPG search, card faces and official rulings',
         'brief.tab': 'Ruling',
         'brief.empty': 'When a question involves multiple cards, the cards, rules, evidence, and ruling collect here.',
+        'brief.fresh': 'New ruling · View',
         'brief.question': 'Question',
         'brief.cards': 'Cards',
         'brief.rules': 'Rules',
@@ -112,6 +116,8 @@ window.__ModuleLoader__.load({
         'follow.off': 'Manual',
         'follow.hint': 'While on, cards and rules looked up in the conversation open here',
         'action.back': 'Back',
+        'action.backRuling': 'Back to ruling',
+        'action.backCard': 'Back to card',
         'action.open': 'Open the MTG Judge Handbook',
         'state.loading': 'Loading…',
         'state.empty': 'Nothing here.',
@@ -165,6 +171,8 @@ window.__ModuleLoader__.load({
 .mtgj-row-title {font-weight:550}
 .mtgj-row-sub,.mtgj-sub,.mtgj-date,.mtgj-empty,.mtgj-back,.mtgj-label,.mtgj-group,.mtgj-root .mtgj-back {color:var(--soft);font-size:12px}
 .mtgj-root .mtgj-back {padding:10px 0}
+.mtgj-root .mtgj-fresh {display:flex;align-items:center;gap:6px;width:100%;margin:10px 0 2px;padding:7px 10px;border-radius:7px;background:var(--tint);color:var(--accent);font-size:12px;font-weight:600;text-align:left}
+.mtgj-root .mtgj-fresh svg {margin-left:auto}
 .mtgj-label,.mtgj-group,.mtgj-title {font-weight:600;margin:16px 0 6px}
 .mtgj-title {display:flex;align-items:center;gap:7px;font-size:13px}
 .mtgj-empty,.mtgj-error {padding:14px 0}
@@ -601,8 +609,11 @@ window.__ModuleLoader__.load({
       const search=useApi(isDoc&&page.q?'/search?scope='+tab+'&q='+encodeURIComponent(page.q):undefined)
       const group=inventory.data?.groups.find(g=>g.key===tab)
       const file=group?.files.find(f=>f.file===page.file)
+      const previous=history.at(-1)
       const selected=useRef(false)
       selected.current=tab!=='brief'||page.example!=null
+      const exampleOpen=useRef(false)
+      exampleOpen.current=tab==='brief'&&page.example!=null
 
       useEffect(()=>{
         let live=true,timer,latest
@@ -615,7 +626,13 @@ window.__ModuleLoader__.load({
             setError(false)
             if(latest!==id) {
               setBrief(data.brief)
-              if(selected.current && data.brief) setFresh(true)
+              if(data.brief && exampleOpen.current) {
+                // An example is a ruling, not reference material: a new ruling
+                // replaces it so a fresh question actually lands on this tab.
+                setPage({tab:'brief'})
+                setHistory([])
+                setFresh(false)
+              } else if(selected.current && data.brief) setFresh(true)
               latest=id
             }
           } catch { if(live) setError(true) }
@@ -631,6 +648,15 @@ window.__ModuleLoader__.load({
         setPage({tab,...target})
         setQuery(target.q??'')
         if(target.tab==='brief') setFresh(false)
+      }
+      /**
+       * Switching tabs keeps the previous page on the back stack, so a reader
+       * who jumps to the ruling tab can return to the card or rule they were
+       * reading. Re-clicking the active tab still resets it to its root.
+       */
+      function switchTab(key){
+        if(key===tab) go({tab:key},true)
+        else go({tab:key})
       }
       function back(){
         const last=history[history.length-1]
@@ -672,14 +698,15 @@ window.__ModuleLoader__.load({
             try {window.localStorage.setItem('mtgJudge.follow',follow?'off':'on')} catch {}
           }},t('follow.on'),e('i'))),
         e('nav',{className:'mtgj-tabs'},TABS.map(r=>e('button',{className:'mtgj-tab',key:r.key,
-          'aria-current':tab===r.key?'page':undefined,onClick:()=>go({tab:r.key},true)},t(r.label),r.key==='brief'&&fresh?' •':''))),
+          'aria-current':tab===r.key?'page':undefined,onClick:()=>switchTab(r.key)},t(r.label),r.key==='brief'&&fresh?' •':''))),
         tab!=='brief' && e('form',{className:'mtgj-search',onSubmit:submit},icon('Search',15),
           e('input',{value:query,placeholder:t(tab==='card'?'card.placeholder':'doc.placeholder'),'aria-label':t(tab==='card'?'card.placeholder':'doc.placeholder'),onChange:event=>setQuery(event.target.value)}),
           query && e('button',{type:'button',title:'清空','aria-label':'清空',onClick:()=>go({tab},true)},icon('X',15)),
           e('button',{className:'mtgj-button'},t('action.search'))),
         e('div',{className:'mtgj-body',ref:body},
           error && e('div',{className:'mtgj-error',role:'status'},'对话同步暂时中断'),
-          history.length>0 && e(Back,{t,onClick:back,label:history.at(-1).tab==='brief'?'返回裁决':t('action.back')}),
+          fresh && e('button',{type:'button',className:'mtgj-fresh',onClick:()=>go({tab:'brief'},true)},t('brief.fresh'),icon('ChevronRight',14)),
+          history.length>0 && e(Back,{t,onClick:back,label:previous.tab==='brief'?t('action.backRuling'):previous.tab==='card'?t('action.backCard'):t('action.back')}),
           content()))
     }
 

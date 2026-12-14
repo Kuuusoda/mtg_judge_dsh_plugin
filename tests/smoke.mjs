@@ -9,6 +9,7 @@
 
 import { apply, inject, name } from '../plugin/mtg-judge/index.js'
 import { validate } from './validate.mjs'
+import { materialsDir } from './corpus.mjs'
 
 const registered = new Map()
 const routes = []
@@ -40,7 +41,7 @@ const ctx = {
   },
 }
 
-apply(ctx, { offline: true })
+apply(ctx, { offline: true, materialsDir })
 
 const failures = []
 const notes = []

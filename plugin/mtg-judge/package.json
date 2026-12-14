@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-mtg-judge",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "type": "module",
   "description": "MTG Judge Handbook: Comprehensive Rules, Oracle card data, official card rulings, and MTR/IPG policy lookup, plus a right-sidebar panel.",
