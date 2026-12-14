@@ -1,25 +1,21 @@
 # 万智牌裁判手册 · DeepSeek Harness 插件
 
-把《万智牌完整规则》、比赛规则（MTR）、违规处理方针（IPG）、裁判专题和单卡数据，装进 6 个 agent 工具和一个右侧栏面板。规则与牌张可离线检索，联网时自动核对 CR 版本、补齐新牌并抓取 Scryfall 官方释疑。
+在 DeepSeek Harness（DSH）的**主对话框里提问**，在**右侧「裁决」页**看结论和依据。点牌名查官方释疑，点 CR 条号读中英原文。
 
-仓库里同时放着两样东西：
+[安装插件](#安装插件) · [试着问一题](#试着问一题) · [常见问题](#常见问题) · [数据与索引](#数据与索引)
 
-- **`plugin/mtg-judge/`** — DeepSeek Harness 插件（bundle），注册 6 个工具并渲染右侧面板。
-- **`materials/`** — 插件查询的裁判材料：中英对照规则、MTR、IPG、6 篇专题、192 篇概念页，以及牌张与裁定的本地数据。
+第一次打开，点「红月在场，克撒传会牺牲吗？」就能看示例裁决。先核对场上条件和识别出的牌名，比如这里的「红月」指「腥红之月」。
 
-> 本项目不包含任何密钥、令牌或账号信息，见 [SECURITY.md](SECURITY.md)。
+<p align="center">
+  <a href="plugin/mtg-judge/docs/start.png"><img src="plugin/mtg-judge/docs/start.png" width="300" alt="裁决首页提示在主对话框提问，下方可点开克撒传和约墓两个示例"></a>
+  <a href="plugin/mtg-judge/docs/sidebar.png"><img src="plugin/mtg-judge/docs/sidebar.png" width="330" alt="克撒传示例的结论、适用条件，以及由红月识别出的腥红之月牌面和释疑入口"></a>
+</p>
 
-## 功能
+## 安装插件
 
-- **规则**：按编号取中英文原文，或按关键词检索条文并附带概念页。
-- **牌张**：Oracle 牌面、类别、费用、P/T、关键字、赛制合法性、Scryfall 编号与卡图；支持中英牌名和拼写纠错。
-- **判罚**：MTR / IPG / 专题指南按章节取整节原文，或按关键词检索。
-- **裁决**：`mtg_brief` 拆解原问、核对引用、给出带条号的逐步依据，并在右侧面板展示证据链。
-- **离线**：规则、MTR、IPG、概念页和牌张索引都在本地；只有新牌兜底、卡图和单卡释疑需要网络。
+准备好 Git、Node.js 20 或更高版本和 DeepSeek Harness。首次下载规则和牌张数据需要联网。
 
-## 快速开始
-
-要求 Node.js 20+ 和 DeepSeek Harness。
+**1. 下载仓库并生成索引。** 在终端依次运行以下命令，看到「完成。」后再继续。
 
 ```bash
 git clone https://github.com/Kuuusoda/mtg_judge_dsh_plugin.git
@@ -27,11 +23,44 @@ cd mtg_judge_dsh_plugin
 npm run data
 ```
 
-`npm run data` 会做三件事：下载官方英文完整规则快照、下载 Scryfall 的 Oracle 批量数据、生成插件运行时读取的索引。需要联网，约 30 MB。
+**2. 添加本地插件。** 在同一目录运行下面的命令，复制它输出的绝对路径。在 DSH 的 **Plugins → Add plugin** 中选择这个路径，然后重新加载 DSH。
 
-然后打开 DSH 的 **Plugins → Add plugin**，选择本仓库 `plugin/mtg-judge` 目录的**绝对路径**。安装完成后重新加载，即可在主对话里直接提问，例如「红月跟克萨传怎么互动？」。
+```bash
+node -p "require('node:path').resolve('plugin/mtg-judge')"
+```
 
-> `materials/index/`、牌张快照 `source/card_name_index.json` 和官方 PDF 没有入库：索引可以随时重建，牌张快照体积大，PDF 另有授权条款。重新克隆后跑一次 `npm run data` 即可。
+**3. 验证安装。** 点主对话输入框右侧的**天平图标**，打开「裁决」页，点第一个示例。能看到示例结论和两张牌的牌名，就说明侧栏已能读取牌张数据。请保留仓库里的 `materials/` 目录。
+
+## 试着问一题
+
+在 **DSH 主对话框** 发送下面的问题，保持侧栏右上角的「跟随对话」开启。
+
+> 红月在场，我打出克撒传。它会立刻牺牲吗？请核对最新单卡释疑和现行 CR，把结论和依据显示在右栏。
+
+1. **看结论。** 主对话发布裁决后，右栏会从示例切换到这次的问题。如果出现「待确认前提」，先在主对话里补充缺失的场上信息。
+2. **查依据。** 向下滚到「裁决步骤」，点 **CR 704.5s**。在高亮的条文中找到「有至少一个章节异能」这个条件，再点顶部「返回裁决」回到刚才的位置。
+3. **核对版本。** 点「克撒传」的牌名或「看全部释疑」，核对释疑日期，再看裁决页底部的 CR 版本。首次使用时若显示「打开单卡页」，点进去即可联网查询。截图记录的是示例当时的版本，临场裁决请以现行官方文本为准。
+
+<p align="center">
+  <a href="plugin/mtg-judge/docs/steps.png"><img src="plugin/mtg-judge/docs/steps.png" width="340" alt="裁决步骤逐条列出引用，第三步可以点击 CR 704.5s，底部标明 CR 版本"></a>
+  <a href="plugin/mtg-judge/docs/rule.png"><img src="plugin/mtg-judge/docs/rule.png" width="340" alt="CR 页定位并高亮 704.5s 的中英文原文，顶部可返回裁决"></a>
+</p>
+
+### 还能怎么用
+
+| 想做什么 | 可以这样试 |
+| --- | --- |
+| 对比进场顺序 | 在主对话问「红月和约墓都在场，其他地还是沼泽吗？换一下进场顺序呢？」 |
+| 处理比赛问题 | 在主对话问「竞争级别比赛中，牌手忘了自己的维持触发，到抓完牌才发现。还需要确认哪些事实？请列出适用的 IPG 条款。」 |
+| 直接查牌或条文 | 在「单卡」搜中英文牌名或别名。在「CR」搜 `117.5`，在「MTR」搜 `MTR 4.1`，在「IPG」搜 `IPG 2.1`，也可以从「专题」浏览层系统等指南。 |
+
+## 常见问题
+
+- **找不到天平图标？** 点左侧栏「设置」上方的「万智牌裁判手册」，或从右侧栏 **+ → 指南** 打开。若都没有，检查添加的路径是否以 `plugin/mtg-judge` 结尾，并重新加载 DSH。
+- **主对话回答了，右栏没变化？** 先确认「跟随对话」已开启。正在读条文或单卡时，点「有新裁决 · 查看」。只有主对话调用 `mtg_brief` 发布后，右栏才会更新。可以追问「请用 mtg_brief 把这次的裁决和依据显示在右栏。」
+- **识别错牌？** 在「单卡」用英文全名确认牌面，再把正确牌名补到主对话中。别名只覆盖已收录的叫法。
+- **提示缺少裁判材料？** 检查仓库下的 `materials/index/cards.json` 和 `names.json`。缺少文件时，在仓库根目录重跑 `npm run data` 并重新加载 DSH。若只有英文 CR 下载失败，可用 `npm run data -- --skip-cr` 先生成牌张索引，联网后再更新规则。
+- **断网能用吗？** 建好索引后可以直接在侧栏查本地规则、牌面和已缓存的释疑。新牌、卡图和首次查询的释疑需要联网。主对话能否离线回答取决于 DSH 使用的模型。
 
 ## 六个工具
 
@@ -44,23 +73,12 @@ npm run data
 | `mtg_judge_doc` | 查 MTR / IPG / 专题指南：章节编号取整节，关键词检索；无参数返回目录 | `query: "IPG 2.1"`、`query: "贿赂"` |
 | `mtg_brief` | 拆解原问、核对引用、发布裁决 | `question: "血月与约墓的互动"` |
 
-## 右侧裁判面板
-
-插件带一个 Web 面板（右侧栏），把同一批材料变成随手可查的界面：
-
-- **单卡**：牌名 → 卡图 + 牌面文本 + 官方释疑
-- **裁决**：当前裁决、待确认信息和引用原文；涉及牌张直接带卡图、类别费用、牌面文本和释疑入口
-- **规则 / 比赛 / 违规 / 专题**：按章节浏览，或按规则号、关键词检索；跳转 CR 时自动定位并高亮所点条文
-- **跟随对话**：新裁决会替换正在看的示例，直接显示在裁决页；正在读牌张或条文时保留原页，并在顶部提示「有新裁决 · 查看」
-- **返回**：从裁决页点进牌张或条文后，顶部出现「返回裁决」；切到别的页签再切回来，也能用「返回」回到刚才那一页
-
-打开方式：左侧栏底部「设置」上方的 **万智牌裁判手册** 行、输入框右侧的天平图标，或右侧栏 `+` → 指南。
-
 面板数据来自 Host 的 `/mtg-judge/api` 路由（与 agent 工具共用同一套服务），卡图由本机代理转发。
 
 模块职责、证据优先级和回归样例见 [`plugin/mtg-judge/docs/knowledge.md`](plugin/mtg-judge/docs/knowledge.md)。
 
-## 目录
+<details>
+<summary>查看仓库目录和测试文件</summary>
 
 ```text
 mtg_judge_dsh_plugin/
@@ -91,17 +109,19 @@ mtg_judge_dsh_plugin/
     └── validate.mjs            Harness 输出 schema 子集校验器
 ```
 
+</details>
+
 ## 数据与索引
 
 ```bash
 npm run data                       # CR + 牌张快照 + 索引
-npm run data -- --skip-cards       # 只更新英文 CR
+npm run data -- --skip-cards --no-build  # 只更新英文 CR
 npm run data -- --skip-cr          # 只更新牌张与索引
 npm run data -- --no-build         # 只下载，不构建索引
-npm run build                      # 只重建索引
+npm run build                      # 已有 materials/source/card_name_index.json 时重建索引
 ```
 
-`materials/` 里的 markdown（规则、MTR、IPG、专题、概念页）是纯文本，直接替换即可生效，不需要预处理。章节编号会自动重新解析。
+`materials/` 里的 markdown（规则、MTR、IPG、专题、概念页）是纯文本，无需构建。更新文件或重建索引后，重新加载插件以清除进程内缓存。
 
 插件自动更新和 `npm run data` 都将下载的 CR 存入 `materials/source/current-cr.txt.cache`。Git 只跟踪英文基准文件 `current-cr.txt`。单卡释疑在首次联网查询后缓存在本机，离线使用前请先查询所需牌张。
 
@@ -117,19 +137,23 @@ npm test
 
 ## 配置
 
-插件行在 `plugin/mtg-judge/cordis.patch.yml`，可以这样改：
+只有在移动材料目录或希望强制离线时，才需要修改 `plugin/mtg-judge/cordis.patch.yml`。将示例路径换成实际绝对路径，使用默认位置时省略 `materialsDir`。
 
 ```yaml
-- id: mtg-judge
-  config:
-    materialsDir: /path/to/materials   # 默认 <插件目录>/../../materials
-    offline: false                      # true 时完全不访问网络
+- insert:
+    - id: mtg-judge
+      name: '@local/dsh-mtg-judge'
+      config:
+        materialsDir: /path/to/materials  # 默认 <插件目录>/../../materials
+        offline: false                    # true 时插件只用本地数据
 ```
 
-材料换位置时改 `materialsDir` 即可，不必改代码。
+修改后重新加载插件。有关本地数据和安全的说明见 [SECURITY.md](SECURITY.md)。
 
 ## 已知限制
 
+- 在线检查版本只覆盖[英文完整规则](https://magic.wizards.com/en/rules)。中文译文、MTR 和 IPG 随仓库更新，比赛前请到 [WPN 规则文档页](https://wpn.wizards.com/en/rules-documents) 核对赛事文件。单卡释疑按需查询，可能使用缓存。
+- 工具会核对引用的条号是否存在，无法保证每一步推理都正确。请核对场上条件和条文的适用范围。一般级别赛事还需要查阅本库未收录的 JAR。
 - 牌库是快照：新系列卡牌在本地缺失时由 Scryfall 兜底（`offline: true` 时不兜底）。
 - 双面牌/连体牌的逐面规则文本不在紧凑索引里，联网时自动从 Scryfall 补齐，离线时只给出牌面名称提示。
 - 章节正文超过约 7000 字会截断，结果里会注明原始字数。
@@ -139,12 +163,12 @@ npm test
 
 本项目代码以 MIT 发布，但**它检索的材料不属于 MIT 授权范围**：
 
-- 《万智牌完整规则》《万智牌比赛规则》《违规处理方针》版权归 Wizards of the Coast 所有；仓库内的中英对照正文与官方 PDF 仅供本地检索与裁判学习使用。
-- 牌张数据来源 [Scryfall](https://scryfall.com)，中文译名与卡图来自 [mtgch](https://mtgch.com)，使用时请遵守各自条款。
+- 《万智牌完整规则》《万智牌比赛规则》《违规处理方针》版权归 Wizards of the Coast 所有；中英对照正文仅供本地检索与裁判学习。官方 PDF 未入库。
+- 牌张数据来源 [Scryfall](https://scryfall.com)，中文牌名表来自 [mtgch](https://mtgch.com)。卡图通过这两个服务加载。译文、牌名表和截图中的第三方内容保留各自权利，分发前请核对授权。
 - `concepts/` 与 `references/` 为依 CR 整理的中文笔记，引用时请注明规则编号，不要用笔记替代官方文本。
 
 万智牌、Magic: The Gathering 及相关标志是 Wizards of the Coast LLC 的商标。本项目与 Wizards of the Coast 无关，也未获其背书。
 
 ## 许可证
 
-[MIT](LICENSE)
+[MIT](LICENSE) 适用于本项目原创代码。界面图标另见 [Lucide 许可](plugin/mtg-judge/docs/LUCIDE-LICENSE.txt)。

@@ -134,6 +134,14 @@ function deepRender(node, sink) {
   node.children?.forEach(child => deepRender(child, sink))
 }
 
+const introSink = { text: [], sources: [], classes: [] }
+deepRender(body.component({ t: key => key }), introSink)
+check('empty panel explains where to ask and how to inspect a ruling',
+  introSink.text.includes('brief.start') && introSink.text.includes('brief.empty'))
+check('empty panel offers interaction examples and rule shortcuts',
+  introSink.text.some(line => line.includes('克撒传')) && introSink.text.some(line => line.includes('约墓')) &&
+  ['CR 117.5', 'MTR 4.1', 'IPG 2.1'].every(label => introSink.text.includes(label)))
+
 seededBrief = {
   question: '红月跟克撒传怎么互动？',
   version: '2026-11-06', status: 'checked', state: 'case', note: '',

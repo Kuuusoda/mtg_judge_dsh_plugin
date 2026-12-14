@@ -1,6 +1,8 @@
 # MTG Judge Handbook
 
-Turns a local judge corpus into tools the agent can call directly: Comprehensive Rules text, Oracle card data, official card rulings, and tournament-policy documents, all searched on this machine so answers can quote the source.
+Click the scales icon beside the chat input to open **Ruling**. Try the first example, select CR 704.5s in the decision steps, then return to the ruling.
+
+Ask your own question in the **main DSH chat**. Include card names and the game state. With **Following** on, the panel shows rulings published through `mtg_brief`. If you only see a text answer, ask the assistant to show the ruling and sources in the panel.
 
 ## Tools
 
@@ -15,11 +17,11 @@ Turns a local judge corpus into tools the agent can call directly: Comprehensive
 
 ## Data
 
-The corpus lives in `materials/` next to the plugin (default `../../materials`):
+The corpus lives in `materials/` at the repository root. Run `npm run data` there before first use.
 
 | Directory | Contents |
 | --- | --- |
-| `cr/` | Comprehensive Rules, English and Chinese (chapters 1–9, glossary, official PDF) |
+| `cr/` | Comprehensive Rules, English and Chinese (chapters 1–9, glossary) |
 | `mtr/` | Magic Tournament Rules, chapters 1–10 and appendices A–F |
 | `ipg/` | Infraction Procedure Guide, chapters 1–4 |
 | `references/` | Topic guides: layers, copying, replacement, prevention, triggered abilities, stack |
@@ -51,28 +53,30 @@ The panel follows published rulings by default: a new ruling replaces an example
 
 Opening a card or a rule from the ruling page puts a Back button at the top. Switching to another tab and back keeps the page you were reading reachable through the same button.
 
-Card art is proxied through `/mtg-judge/api/image` on this machine (the page CSP allows same-origin images only); only `images.mtgch.com` and `cards.scryfall.io` are allowed, up to 3 MB each.
+Card art is proxied through `/mtg-judge/api/image` on this machine (the page CSP allows same-origin images only); only selected mtgch and Scryfall hosts are allowed, up to 3 MB each.
 
 ## Configuration
 
 Two options can be overridden on the plugin row (`cordis.patch.yml`):
 
 ```yaml
-- id: mtg-judge
-  config:
-    materialsDir: /path/to/materials   # default <plugin dir>/../../materials
-    offline: false                      # true disables all network access
+- insert:
+    - id: mtg-judge
+      name: '@local/dsh-mtg-judge'
+      config:
+        materialsDir: /path/to/materials
+        offline: false
 ```
 
 ## Updating data
 
-Rebuild the index after updating the source data:
+With a card snapshot in place, rebuild the index from the repository root.
 
 ```bash
-node scripts/build-index.mjs /path/to/materials
+npm run build
 ```
 
-No restart is needed; the next tool call reads the new files.
+Reload the plugin to clear previously cached card data.
 
 ## Limits
 

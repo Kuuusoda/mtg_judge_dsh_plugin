@@ -33,7 +33,12 @@ window.__ModuleLoader__.load({
         'tab.guide': '万智牌裁判手册：规则条文与单卡查询',
         'tab.guide.description': 'CR / MTR / IPG 全文检索，单卡牌面与官方释疑',
         'brief.tab': '裁决',
-        'brief.empty': '在对话里问到多张牌的互动时，这里会整理牌面、规则证据与裁决结论。',
+        'brief.start': '在主对话框里提问',
+        'brief.empty': '说出牌名和场上情况。裁决发布后，在这里点条号查原文，点牌名看释疑。',
+        'brief.paused': '「跟随对话」已关闭。打开右上角的开关，就能同步主对话里的裁决。',
+        'brief.examples': '点开示例试试',
+        'brief.shortcuts': '常用条文',
+        'brief.backExamples': '返回示例列表',
         'brief.fresh': '有新裁决 · 查看',
         'brief.question': '本次问题',
         'brief.cards': '牌张',
@@ -87,7 +92,12 @@ window.__ModuleLoader__.load({
         'tab.guide': 'MTG Judge Handbook: rules text and card lookup',
         'tab.guide.description': 'Full-text CR / MTR / IPG search, card faces and official rulings',
         'brief.tab': 'Ruling',
-        'brief.empty': 'When a question involves multiple cards, the cards, rules, evidence, and ruling collect here.',
+        'brief.start': 'Ask in the main chat',
+        'brief.empty': 'Describe the cards and the game state. Once a ruling appears here, select a citation or card name to check the source.',
+        'brief.paused': 'Turn on the switch at the top right to sync rulings from the main chat.',
+        'brief.examples': 'Try an example',
+        'brief.shortcuts': 'Common rules',
+        'brief.backExamples': 'Back to examples',
         'brief.fresh': 'New ruling · View',
         'brief.question': 'Question',
         'brief.cards': 'Cards',
@@ -175,6 +185,8 @@ window.__ModuleLoader__.load({
 .mtgj-root .mtgj-fresh svg {margin-left:auto}
 .mtgj-label,.mtgj-group,.mtgj-title {font-weight:600;margin:16px 0 6px}
 .mtgj-title {display:flex;align-items:center;gap:7px;font-size:13px}
+.mtgj-intro {margin:16px 0 20px;padding:12px 14px;background:var(--tint);border-radius:8px}
+.mtgj-intro .mtgj-title {margin:0 0 5px;font-size:14px}
 .mtgj-empty,.mtgj-error {padding:14px 0}
 .mtgj-error {color:var(--dsw-alias-state-error-primary,#b95b29)}
 .mtgj-doc {line-height:1.8}
@@ -544,14 +556,16 @@ window.__ModuleLoader__.load({
           total > 0 ? t('brief.moreRulings') : t('brief.openCard'), icon('ChevronRight', 14)))
     }
 
-    function BriefPanel({brief:b,go,t,example}) {
+    function BriefPanel({brief:b,go,t,example,follow}) {
       const [copy,setCopy] = useState('')
       if (!b) return e('div',null,
-        e('div',{className:'mtgj-title'},icon('CircleHelp'),'等待对话提问'),
-        e('div',{className:'mtgj-group'},'裁决示例'),
+        e('div',{className:'mtgj-intro'},
+          e('div',{className:'mtgj-title'},icon('CircleHelp'),t('brief.start')),
+          e('div',null,t(follow?'brief.empty':'brief.paused'))),
+        e('div',{className:'mtgj-title'},icon('Layers'),t('brief.examples')),
         item('红月在场，克撒传会牺牲吗？','地类别与传纪的状态动作',()=>go({example:0})),
         item('红月与约墓，谁先进场有影响吗？','第 4 层与从属关系',()=>go({example:1})),
-        e('div',{className:'mtgj-group'},'常用条文'),
+        e('div',{className:'mtgj-title'},icon('BookOpen'),t('brief.shortcuts')),
         item('CR 117.5','优先权与状态动作',()=>go({tab:'cr',file:'cr/1.md',id:'117.5'})),
         item('MTR 4.1','牌手之间的沟通',()=>go({tab:'mtr',file:'mtr/chapter_4.md',id:'MTR 4.1'})),
         item('IPG 2.1','遗漏触发',()=>go({tab:'ipg',file:'ipg/chapter_2.md',id:'IPG 2.1'})))
@@ -675,7 +689,7 @@ window.__ModuleLoader__.load({
           if(example.error) return e(ErrorLine,{t,error:example.error})
           if(page.example!=null && !example.data) return e(Loading,{t})
           const active=example.data??brief
-          return e(BriefPanel,{key:active?.at??page.example,t,brief:active,go,example:page.example!=null})
+          return e(BriefPanel,{key:active?.at??page.example,t,brief:active,go,example:page.example!=null,follow})
         }
         if(tab==='card') return e(CardPanel,{t,submitted:page.q??'',setQuery:q=>go({q})})
         if(page.id) return e(SectionView,{t,file:page.file,id:page.id,onJump:(file,id)=>go({tab:'cr',file,id})})
@@ -703,10 +717,13 @@ window.__ModuleLoader__.load({
           e('input',{value:query,placeholder:t(tab==='card'?'card.placeholder':'doc.placeholder'),'aria-label':t(tab==='card'?'card.placeholder':'doc.placeholder'),onChange:event=>setQuery(event.target.value)}),
           query && e('button',{type:'button',title:'清空','aria-label':'清空',onClick:()=>go({tab},true)},icon('X',15)),
           e('button',{className:'mtgj-button'},t('action.search'))),
-        e('div',{className:'mtgj-body',ref:body},
+        e('div',{style:{paddingInline:'16px'}},
           error && e('div',{className:'mtgj-error',role:'status'},'对话同步暂时中断'),
           fresh && e('button',{type:'button',className:'mtgj-fresh',onClick:()=>go({tab:'brief'},true)},t('brief.fresh'),icon('ChevronRight',14)),
-          history.length>0 && e(Back,{t,onClick:back,label:previous.tab==='brief'?t('action.backRuling'):previous.tab==='card'?t('action.backCard'):t('action.back')}),
+          history.length>0 && e(Back,{t,onClick:back,label:previous.tab==='brief'
+            ? t(previous.example==null && !brief?'brief.backExamples':'action.backRuling')
+            : previous.tab==='card'?t('action.backCard'):t('action.back')})),
+        e('div',{className:'mtgj-body',ref:body},
           content()))
     }
 
